@@ -2,3 +2,4 @@ using ClassicalOrthogonalPolynomials, LazyBandedMatrices, LinearAlgebra, BlockAr
 
 
 include("test_square.jl")
+include("test_higher_specht.jl")

@@ -15,9 +15,7 @@ polydiff(q, p) = sum(t.coefficient*polydiff(q, t.monomial) for t in terms(p))
 # classic specht
 ####
 
-spechtpolynomial(yt::YoungMatrix, x) = prod(prod(prod(x[yt[ℓ,j]]-x[yt[k,j]] for ℓ=k+1:yt.columns[j]) for k = 1:yt.columns[j]-1; init=1) for j = 1:size(yt,2))
-spechtpolynomial(yt::YoungTableau, x) = spechtpolynomial(YoungMatrix(yt), x)
-spechtpolynomial(λ::Partition, x) = spechtpolynomial.(youngtableaux(λ), Ref(x))
+using SymmetricOrthogonalPolynomials: spechtpolynomial
 
 x = randn(5)
 y = randn(5)
