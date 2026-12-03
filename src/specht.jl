@@ -47,3 +47,5 @@ function spechtpolynomial(T::YoungTableau, S::YoungTableau, x)
     sum(prod(alternant(j, exponents) for j in axes(variables, 2))
         for exponents in Iterators.product(rows...))
 end
+
+spechtpolynomial(T, S, x) = spechtpolynomial(YoungTableau(T), YoungTableau(S), x)
