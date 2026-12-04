@@ -74,18 +74,21 @@ end
 # while for k is youngtableaux(Partition(n-1,1))
 
 
-function orthogonalspecht(n, k, j, x)
+function gradedorthogonalspecht(n, k, j, x)
     @assert n ≥ 2
     if n == 2
         @assert k == j == 1
         x[2]-x[1]
     elseif j == 1 && k < n-1
-        (n-1) * orthogonalspecht(n-1, k, 1, x)
-    elseif k == n-1
-        p = orthogonalspecht(n, k-1, j, x)
-         transp(p, x, n-1) - p ÷ (n-1)
+        (n-1) * gradedorthogonalspecht(n-1, k, 1, x)
+    elseif k == 1 && j == n-1
+        spechtpolynomial([[1; 3:n], [2]], [[1; 3:n], [2]], x)
+    elseif k == 1
+        (j-1)*x[n]gradedorthogonalspecht(n-1, k, j-1, x) + (n-j)*gradedorthogonalspecht(n-1, k, j, x)
     else
-        error("not yet implemented")
+        @assert k > 1
+        p = gradedorthogonalspecht(n, k-1, j, x)
+        transp(p, x, k) - p / k
     end
 end
 
@@ -94,35 +97,84 @@ n = 2
 T = youngtableaux(Partition(n-1,1))
 S = reverse(T)
 
-@test contentvectorequals(orthogonalspecht(n, 1, 1, x), x, contentvector(T[1]))
-@test orthogonalspecht(n, 1, 1, x) == spechtpolynomial([[1], [2]], [[1], [2]], x) == x[2]-x[1]
+@test contentvectorequals(gradedorthogonalspecht(n, 1, 1, x), x, contentvector(T[1]))
+@test gradedorthogonalspecht(n, 1, 1, x) == spechtpolynomial([[1], [2]], [[1], [2]], x) == x[2]-x[1]
 
 # n = 3
 n = 3
 T = youngtableaux(Partition(n-1,1))
 S = reverse(T)
-@test contentvectorequals(orthogonalspecht(n, 1, 1, x), x, contentvector(T[1]))
-@test orthogonalspecht(n, 1, 1, x) == spechtpolynomial(T[1], S[1], x) == (n-1)*(x[2]-x[1])
+@test contentvectorequals(gradedorthogonalspecht(n, 1, 1, x), x, contentvector(T[1]))
+@test gradedorthogonalspecht(n, 1, 1, x) == spechtpolynomial(T[1], S[1], x) == (n-1)*(x[2]-x[1])
 
-@test contentvectorequals(orthogonalspecht(n, 2, 1, x), x, contentvector(T[2]))
-@test orthogonalspecht(n, 2, 1, x) == spechtpolynomial(T[2], S[1], x) - spechtpolynomial(T[1], S[1], x) ÷ 2 == 2x[3] - x[1] - x[2]
-for k = 1:n-1
-    @test contentvectorequals(orthogonalspecht(n, k, 1, x), x, contentvector(T[k]))
-    @test orthogonalspecht(n, k, 1, x) ≅ spechtpolynomial(T[k], S[1], x)
+@test contentvectorequals(gradedorthogonalspecht(n, 2, 1, x), x, contentvector(T[2]))
+@test gradedorthogonalspecht(n, 2, 1, x) == spechtpolynomial(T[2], S[1], x) - spechtpolynomial(T[1], S[1], x) ÷ 2 == 2x[3] - x[1] - x[2]
+for j = 1:n-1, k = 1:n-1
+    @test contentvectorequals(gradedorthogonalspecht(n, k, j, x), x, contentvector(T[k]))
+    @test gradedorthogonalspecht(n, k, j, x) ≅ spechtpolynomial(T[k], S[j], x)
 end
 
 import Base: front
-j = 2
-orthogonalspecht(n, k, j, x)
-@test contentvectorequals(spechtpolynomial(T[1], S[2], x), x, contentvector(T[1]))
+for n = 2:7
+    let T = youngtableaux(Partition(n-1,1))
+        let S = reverse(T)
+            for j = 1:n-1, k = 1:n-1
+                @show n,k,j
+                @test contentvectorisapprox(gradedorthogonalspecht(n, k, j, x), x, contentvector(T[k]))
+                @test ≅(gradedorthogonalspecht(n, k, j, x), spechtpolynomial(T[k], S[j], x); Ts=T, Ss=S, vars=x[1:n])
+            end
+        end
+    end
+end
+
+
+
+
+
+
+j,k = 2,1
+contentvectorequals(x[n]gradedorthogonalspecht(n-1, 1, 1, x) + (n-2)gradedorthogonalspecht(n-1, 1, 2, x), x, contentvector(T[1]))
+
+# j = 2
+n = 4
+@test x[n+1]spechtpolynomial([[1;3:n],[2]], [[1:n-1;],[n]], x) + (n-1)spechtpolynomial([[1;3:n],[2]], [[1:n-2; n],[n-1]], x)  == spechtpolynomial([[1;3:n+1],[2]], [[1:n-1; n+1],[n]], x)
+
+# j = 3
+n = 4
+@test contentvectorequals(gradedorthogonalspecht(n, 1, 3, x), x, contentvector(YoungTableau([[1;3:n],[2]])))
+
+
+@test contentvectorequals(2x[n+1]gradedorthogonalspecht(n, 1, 2, x) + (n-2)*gradedorthogonalspecht(n, 1, 3, x), x, contentvector(YoungTableau([[1;3:n],[2]])))
+# x[n+1]spechtpolynomial([[1;3:n],[2]], [[1:n-2; n],[n-1]], x) + (n-1)spechtpolynomial([[1;3:n],[2]], [[1:n-3; n-1:n],[n-2]], x)
+
+for n = 4:6
+    @test spechtpolynomial([[1;3:n+1],[2]], [[1:n-2; n:n+1],[n-1]], x)  == 2x[n+1]spechtpolynomial([[1;3:n],[2]], [[1:n-2; n],[n-1]], x) + (n-2)*spechtpolynomial([[1;3:n],[2]], [[1:n-3; n-1:n],[n-2]], x)
+end
+
+
+spechtpolynomial([[1;3:n],[2]], [[1:n-3; n-1:n],[n-2]], x)
+
+x[n+1]spechtpolynomial([[1;3:n],[2]], [[1:n-1;],[n]], x) + 
+
+
+k,j = 2,2
+@test contentvectorequals(gradedorthogonalspecht(3, k, j, x), x, contentvector(T[k]))
+@test gradedorthogonalspecht(3, k, j, x) ≅ spechtpolynomial(T[k], S[j], x)
+
+
+@test contentvectorequals(gradedorthogonalspecht(3, 2, 2, x), x, contentvector(T[2]))
+@test contentvectorequals(p²⁺¹₂₂, x, contentvector(T[2]))
+
+
+@test contentvectorequals(gradedorthogonalspecht(4, 1, 3, x), x, contentvector(T[1]))
 
 
 for n = 2:6
     T = youngtableaux(Partition(n-1,1))
     S = reverse(T)
     for k = 1:n-1
-        @test contentvectorequals(orthogonalspecht(n, k, 1, x), x, contentvector(T[k]))
-        @test orthogonalspecht(n, k, 1, x) ≅ spechtpolynomial(T[k], S[1], x)
+        @test contentvectorequals(gradedorthogonalspecht(n, k, 1, x), x, contentvector(T[k]))
+        @test gradedorthogonalspecht(n, k, 1, x) ≅ spechtpolynomial(T[k], S[1], x)
     end
 end
 
