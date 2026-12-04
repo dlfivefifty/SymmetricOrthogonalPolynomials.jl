@@ -53,10 +53,6 @@ J₄ = -9x[4]^3 + 9x[3]x[4]^2 + 2x[3]^2*x[4] + 9x[2]x[4]^2 - 11x[2]x[3]x[4] - x[
 K₄ = -2x[3]^3*x[4] + 3x[2]x[3]^2*x[4] + x[2]x[3]^3 + 3x[2]^2*x[3]x[4] - 4x[2]^2*x[3]^2 - 2x[2]^3*x[4] + x[2]^3*x[3] + 3x[1]x[3]^2*x[4] + x[1]x[3]^3 - 12x[1]x[2]x[3]x[4] + 2x[1]x[2]x[3]^2 + 3x[1]x[2]^2*x[4] + 2x[1]x[2]^2*x[3] + x[1]x[2]^3 + 3x[1]^2*x[3]x[4] - 4x[1]^2*x[3]^2 + 3x[1]^2*x[2]x[4] + 2x[1]^2*x[2]x[3] - 4x[1]^2*x[2]^2 - 2x[1]^3*x[4] + x[1]^3*x[3] + x[1]^3*x[2]
 L₄ = (x[1]-x[4])*(x[2]-x[4]) + (x[1]-x[4])*(x[3]-x[4]) + (x[2]-x[4])*(x[3]-x[4])
 
-(x4-x1 + x4-x2 + x4-x3)
-(x1-x2)^2 + (x1-x3)^2 + (x2-x3)^2 
-6x4^3 - 6x3x4^2 - 6x3^2*x4 - 2x3^3 - 6x2x4^2 + 12x2x3x4 + 6x2x3^2 - 6x2^2*x4 + 6x2^2*x3 - 2x2^3 - 6x1x4^2 + 12x1x3x4 + 6x1x3^2 + 12x1x2x4- 36x1x2x3 + 6x1x2^2 - 6x1^2*x4 + 6x1^2*x3 + 6x1^2*x2 - 2x1^3
-
 p⁴ = p³ # [1 2 3 4]
 p³⁺¹₁ = p²⁺¹₁ # [1 3 4; 2]      [1 3 4; 2]
 p³⁺¹₂ = p²⁺¹₂ # [1 2 4; 3]      [1 3 4; 2]
@@ -816,88 +812,119 @@ Q' * (ρ ⊗ ρ).generators[2] *Q
 # inductive buildup
 ########
 
-
-@test p² == 1 # [1 2]
-@test p¹⁺¹ == Δ² == x[2]-x[1] # [1; 2]
-
-
-##
-# n = 2
-##
-
-# add a box in first row doesn't change anything
-@test p³ == p² # [1 2 3]
-@test p²⁺¹₁ == p¹⁺¹ # [1 3; 2]
-
-# We now use the property that (q^λ_k denotes p^λ_k rescaled to induce an orthogonal irrep)
-# (2,3) ∘ q²⁺¹₁ = q²⁺¹₁/r + sqrt(1-1/r^2)q²⁺¹₂
-# i.e. up to a constant scaling
-# p²⁺¹₂ ≅ r * (2,3) ∘ p²⁺¹₁ -  p²⁺¹₁
-
-@test  p²⁺¹₂ == -(2transp(p²⁺¹₁, x, 2) - p²⁺¹₁)
-
-# to build the 2nd order one we use the duality. Can the last equality be derived from this?
-@test 3p²⁺¹₁₂ == polydiff(Δ³, p²⁺¹₂)
-@test  p²⁺¹₂₂ == (2transp(p²⁺¹₁₂, x, 2) - p²⁺¹₁₂)
-
-# finally we know the last one is the Vandermonde matix, which we view as duality:
-@test p¹⁺¹⁺¹ == polydiff(Δ³, p³) # [1; 2; 3]
-##
-# n = 3
-##
-
-# add a box in first row to the (lowest order) polys  doesn't change anything
-@test p⁴ == p³ # [1 2 3 4]
-@test p³⁺¹₁ == p²⁺¹₁ # [1 3 4; 2]
-@test p³⁺¹₂ == p²⁺¹₂ # [1 2 4; 3]
-@test p²⁺¹⁺¹₃ == p¹⁺¹⁺¹ # [1 4; 2; 3]
-
-# We use the permutation property to "fill in the blanks" of the lowest order
-# permute (3,4):
-@test 2p³⁺¹₃ == (3transp(p³⁺¹₂, x, 3) - p³⁺¹₂) # [1 2 3; 4]
-
-# We can similarly permute (3,4) for 2+1+1:
-@test p²⁺¹⁺¹₁ == -3*(3transp(p²⁺¹⁺¹₃, x, 3) - p²⁺¹⁺¹₃) # [1 3; 2; 4]
-# and permute (2,3) for 2+1+1:
-@test p²⁺¹⁺¹₂ == -(2transp(p²⁺¹⁺¹₁, x, 2) - p²⁺¹⁺¹₁) # [1 2; 3; 4]
-
-# we know the sign representation is the Vandermonde det, which we can view as duality
-@test p¹⁺¹⁺¹⁺¹ == polydiff(Δ⁴, p⁴) # [1; 2; 3; 4]
+@testset "Inductive build up" begin
+    @test p² == 1 # [1 2]
+    @test p¹⁺¹ == Δ² == x[2]-x[1] # [1; 2]
 
 
+    ##
+    # n = 2
+    ##
 
-# we can use the duality to build a higher order one:
-@test p²⁺¹⁺¹₂₃ == 9polydiff(Δ⁴, p³⁺¹₁) # [1 2; 3; 4]
-@test 2p³⁺¹₃₃ == polydiff(Δ⁴, p²⁺¹⁺¹₃) # [1 2 3; 4]
+    # add a box in first row doesn't change anything
+    @test p³ == p² # [1 2 3]
+    @test p²⁺¹₁ == p¹⁺¹ # [1 3; 2]
 
-# and fill in the rest with transposition:
-@test 3p²⁺¹⁺¹₁₃ == -(2transp(p²⁺¹⁺¹₂₃, x, 2) + p²⁺¹⁺¹₂₃)   # [1 3; 2; 4]
-@test 24p²⁺¹⁺¹₃₃ == -(3transp(p²⁺¹⁺¹₁₃, x, 3) + p²⁺¹⁺¹₁₃)   # [1 3; 2; 4]
-@test 4p³⁺¹₂₃ == -3*(3transp(p³⁺¹₃₃, x, 3) + p³⁺¹₃₃)   # [1 2 4; 3]
-@test 3p³⁺¹₁₃ == -(2transp(p³⁺¹₂₃, x, 2) + p³⁺¹₂₃)   # [1 3 4; 2]
+    # We now use the property that (q^λ_k denotes p^λ_k rescaled to induce an orthogonal irrep)
+    # (2,3) ∘ q²⁺¹₁ = q²⁺¹₁/r + sqrt(1-1/r^2)q²⁺¹₂
+    # i.e. up to a constant scaling
+    # p²⁺¹₂ ≅ r * (2,3) ∘ p²⁺¹₁ -  p²⁺¹₁
 
-# Now we are stuck with current proofs. Let's try to develop some conjectures,
-# which have been confirmed up to n = 6
+    @test  p²⁺¹₂ == -(2transp(p²⁺¹₁, x, 2) - p²⁺¹₁)
 
-# Conjecture 1: A second order orthogonal Specht polynomial for n = 2+1+…+1 with SYT
-# [1 n; 2; 3; …; (n-1)] is given by
-# the Vandermonde det Δⁿ⁻¹ times A_n which is
-#  the first order Specht polynomial for n = (n-1)+1 with SYT [1 2 … n-1; n]
+    # to build the 2nd order one we use the duality. Can the last equality be derived from this?
+    @test 3p²⁺¹₁₂ == polydiff(Δ³, p²⁺¹₂)
+    @test  p²⁺¹₂₂ == (2transp(p²⁺¹₁₂, x, 2) - p²⁺¹₁₂)
 
-# Proof? Maybe a similar argument of the duality proof works? Here Δⁿ⁻¹ plays the role of
-# swapping signs of permutations. 
+    # finally we know the last one is the Vandermonde matix, which we view as duality:
+    @test p¹⁺¹⁺¹ == polydiff(Δ³, p³) # [1; 2; 3]
+    ##
+    # n = 3
+    ##
 
-@test p²⁺¹⁺¹₃₂ == Δ³ * A₄ == p¹⁺¹⁺¹ * p³⁺¹₃
+    # add a box in first row to the (lowest order) polys  doesn't change anything
+    @test p⁴ == p³ # [1 2 3 4]
+    @test p³⁺¹₁ == p²⁺¹₁ # [1 3 4; 2]
+    @test p³⁺¹₂ == p²⁺¹₂ # [1 2 4; 3]
+    @test p²⁺¹⁺¹₃ == p¹⁺¹⁺¹ # [1 4; 2; 3]
 
-# we can use the transposition to complete the table:
-@test p²⁺¹⁺¹₁₂ ==  -3*(3transp(p²⁺¹⁺¹₃₂, x, 3) - p²⁺¹⁺¹₃₂)
-@test p²⁺¹⁺¹₂₂ == -(2transp(p²⁺¹⁺¹₁₂, x, 2) - p²⁺¹⁺¹₁₂)
+    # We use the permutation property to "fill in the blanks" of the lowest order
+    # permute (3,4):
+    @test 2p³⁺¹₃ == (3transp(p³⁺¹₂, x, 3) - p³⁺¹₂) # [1 2 3; 4]
 
-# we can use the duality to give us the missing 3+1:
-@test 48p³⁺¹₃₂ == polydiff(Δ⁴, p²⁺¹⁺¹₃₂)
-# and use the transposition to complete the table:
+    # We can similarly permute (3,4) for 2+1+1:
+    @test p²⁺¹⁺¹₁ == -3*(3transp(p²⁺¹⁺¹₃, x, 3) - p²⁺¹⁺¹₃) # [1 3; 2; 4]
+    # and permute (2,3) for 2+1+1:
+    @test p²⁺¹⁺¹₂ == -(2transp(p²⁺¹⁺¹₁, x, 2) - p²⁺¹⁺¹₁) # [1 2; 3; 4]
 
-@test 4p³⁺¹₂₂ == 3*(3transp(p³⁺¹₃₂, x, 3) + p³⁺¹₃₂)   # [1 2 4; 3]
-@test 3p³⁺¹₁₂ == -(2transp(p³⁺¹₂₂, x, 2) + p³⁺¹₂₂)   # [1 3 4; 2]
+    # we know the sign representation is the Vandermonde det, which we can view as duality
+    @test p¹⁺¹⁺¹⁺¹ == polydiff(Δ⁴, p⁴) # [1; 2; 3; 4]
 
 
+
+    # we can use the duality to build a higher order one:
+    @test p²⁺¹⁺¹₂₃ == 9polydiff(Δ⁴, p³⁺¹₁) # [1 2; 3; 4]
+    @test 2p³⁺¹₃₃ == polydiff(Δ⁴, p²⁺¹⁺¹₃) # [1 2 3; 4]
+
+    # and fill in the rest with transposition:
+    @test 3p²⁺¹⁺¹₁₃ == -(2transp(p²⁺¹⁺¹₂₃, x, 2) + p²⁺¹⁺¹₂₃)   # [1 3; 2; 4]
+    @test 24p²⁺¹⁺¹₃₃ == -(3transp(p²⁺¹⁺¹₁₃, x, 3) + p²⁺¹⁺¹₁₃)   # [1 3; 2; 4]
+    @test 4p³⁺¹₂₃ == -3*(3transp(p³⁺¹₃₃, x, 3) + p³⁺¹₃₃)   # [1 2 4; 3]
+    @test 3p³⁺¹₁₃ == -(2transp(p³⁺¹₂₃, x, 2) + p³⁺¹₂₃)   # [1 3 4; 2]
+
+    # Now we are stuck with current proofs. Let's try to develop some conjectures,
+    # which have been confirmed up to n = 6
+
+    # Conjecture 1: A second order orthogonal Specht polynomial for n = 2+1+…+1 with SYT
+    # [1 n; 2; 3; …; (n-1)] is given by
+    # the Vandermonde det Δⁿ⁻¹ times A_n which is
+    #  the first order Specht polynomial for n = (n-1)+1 with SYT [1 2 … n-1; n]
+
+    # Proof? Maybe a similar argument of the duality proof works? Here Δⁿ⁻¹ plays the role of
+    # swapping signs of permutations. 
+
+    @test p²⁺¹⁺¹₃₂ == Δ³ * A₄ == p¹⁺¹⁺¹ * p³⁺¹₃
+
+    # we can use the transposition to complete the table:
+    @test p²⁺¹⁺¹₁₂ ==  -3*(3transp(p²⁺¹⁺¹₃₂, x, 3) - p²⁺¹⁺¹₃₂)
+    @test p²⁺¹⁺¹₂₂ == -(2transp(p²⁺¹⁺¹₁₂, x, 2) - p²⁺¹⁺¹₁₂)
+
+    # we can use the duality to give us the missing 3+1:
+    @test 48p³⁺¹₃₂ == polydiff(Δ⁴, p²⁺¹⁺¹₃₂)
+    # and use the transposition to complete the table:
+
+    @test 4p³⁺¹₂₂ == 3*(3transp(p³⁺¹₃₂, x, 3) + p³⁺¹₃₂)   # [1 2 4; 3]
+    @test 3p³⁺¹₁₂ == -(2transp(p³⁺¹₂₂, x, 2) + p³⁺¹₂₂)   # [1 3 4; 2]
+end
+
+
+@testset "expand in higher specht" begin
+    @testset "n = 2" begin
+        A,B = youngtableaux(Partition(2,1))
+        @test 2p²⁺¹₁ == spechtpolynomial(A, B, x)
+        @test -2p²⁺¹₂ == 2spechtpolynomial(B, B, x) - spechtpolynomial(A, B, x)
+        @test -2p²⁺¹₁₂ == 6spechtpolynomial(A, A, x) - sum(x[1:3])*spechtpolynomial(A, B, x)
+        @test 2p²⁺¹₂₂ == sum(x[1:3])*(2spechtpolynomial(B, B, x) - spechtpolynomial(A, B, x)) -
+            6*(2spechtpolynomial(B, A, x) - spechtpolynomial(A, A, x))
+    end
+
+    @testset "n = 3" begin
+        E,F,G = youngtableaux(Partition(3,1))
+        e₁ = sum(x[1:4])
+        e₂ = sum(x[i]*x[j] for i in 1:4 for j in i+1:4)
+
+        # Use the same three tableau combinations in each degree.
+        h₁, h₂, h₃ = map((G, F, E)) do S
+            a, b, c = (spechtpolynomial(T, S, x) for T in (E, F, G))
+            (a, 2b - a, 3c - b - a)
+        end
+        degree₁ = (6p³⁺¹₁, -6p³⁺¹₂, -6p³⁺¹₃)
+        degree₂ = (2p³⁺¹₁₂, -2p³⁺¹₂₂, -6p³⁺¹₃₂)
+        degree₃ = (2p³⁺¹₁₃, -2p³⁺¹₂₃, 6p³⁺¹₃₃)
+        for i in 1:3
+            @test degree₁[i] == h₁[i]
+            @test degree₂[i] == e₁*h₁[i] - 6h₂[i]
+            @test degree₃[i] == 2(e₁^2 - e₂)*h₁[i] - 15e₁*h₂[i] + 60h₃[i]
+        end
+    end
+end
