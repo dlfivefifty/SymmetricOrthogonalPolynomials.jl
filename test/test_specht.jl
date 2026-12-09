@@ -1,4 +1,4 @@
-using NumericalRepresentationTheory, DynamicPolynomials, Permutations
+using NumericalRepresentationTheory, DynamicPolynomials, Permutations,  SymmetricOrthogonalPolynomials
 using DynamicPolynomials: Monomial
 
 gelfand(p, x, m) = sum(subs(p, x[k] => x[m+1], x[m+1] => x[k]) for k=1:m)
@@ -14,10 +14,6 @@ polydiff(q, p) = sum(t.coefficient*polydiff(q, t.monomial) for t in terms(p))
 ####
 # classic specht
 ####
-
-spechtpolynomial(yt::YoungMatrix, x) = prod(prod(prod(x[yt[ℓ,j]]-x[yt[k,j]] for ℓ=k+1:yt.columns[j]) for k = 1:yt.columns[j]-1; init=1) for j = 1:size(yt,2))
-spechtpolynomial(yt::YoungTableau, x) = spechtpolynomial(YoungMatrix(yt), x)
-spechtpolynomial(λ::Partition, x) = spechtpolynomial.(youngtableaux(λ), Ref(x))
 
 x = randn(5)
 y = randn(5)
@@ -332,4 +328,12 @@ p¹⁺¹⁺¹ = p¹⁺¹ * (x[1]-x[3]) * (x[2]-x[3])
 @test subs(¹⁺¹⁺¹, x[2]=>x[1], x[1]=>x[2]) == ρ₁₊₁₊₁(τ₁)*¹⁺¹⁺¹
 @test subs(¹⁺¹⁺¹, x[3]=>x[2], x[2]=>x[3]) == ρ₁₊₁₊₁(τ₂)*¹⁺¹⁺¹
 
+
+@polyvar x[1:5]
+# 3 + 2
+
+
+
+a = b = 1; @test 6*((x[2]^a-x[1]^a)*(x[4]^b-x[3]^b) +((x[2]^b-x[1]^b)*(x[4]^a-x[3]^a))) == spechtpolynomial([[1,3,5],[2,4]], [[1,2,3],[4,5]], x)
+a,b = 1,2; @test 12*((x[2]^a-x[1]^a)*(x[4]^b-x[3]^b) +((x[2]^b-x[1]^b)*(x[4]^a-x[3]^a))) == sum(x[1:5])spechtpolynomial([[1,3,5],[2,4]], [[1,2,3],[4,5]], x) - 3spechtpolynomial([[1,3,5],[2,4]], [[1,2,5],[3,4]], x)
 
