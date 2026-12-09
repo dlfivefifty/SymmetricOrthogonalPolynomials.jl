@@ -1,4 +1,5 @@
-using ClassicalOrthogonalPolynomials, LazyBandedMatrices, LinearAlgebra, BlockArrays, SymmetricOrthogonalPolynomials, Test
+using ClassicalOrthogonalPolynomials, LazyBandedMatrices, LinearAlgebra, BlockArrays, SparseArrays, SymmetricOrthogonalPolynomials, Test
+using LazyBandedMatrices: InvDiagTrav
 
 ## Weak Laplacian
 
@@ -150,6 +151,13 @@ for k = 1:7
 end
 
 
+
+## filters
+
+P = Legendre()
+N = 80 # large enough that f is resolved to ~1e-13 by polynomials of total degree < N
+Pl = plan_transform(P, (N,N))
+x,y = ClassicalOrthogonalPolynomials.grid(P, (N,N))
 
 f = (x,y) -> cos(6*(y^2-y)*(x-0.2)^2 + sin(4y-0.1)*exp(x))
 
