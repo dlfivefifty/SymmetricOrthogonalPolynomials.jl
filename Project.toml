@@ -26,21 +26,28 @@ Permutations = "2ae35dd2-176d-5d53-8349-f30d82d94d4f"
 QuasiArrays = "c4ea9172-b204-11e9-377d-29865faadc5c"
 StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 
-[sources]
-NumericalRepresentationTheory = {path = "/Users/sheehanolver/Projects/NumericalRepresentationTheory.jl/"}
-
 [compat]
 ArrayLayouts = "1.11.0"
 BandedMatrices = "1.9.1"
-Combinatorics = "1"
+BlockBandedMatrices = "0.13.12"
 ContinuumArrays = "0.21"
 DomainSets = "0.8"
 DynamicPolynomials = "0.7"
+InfiniteArrays = "0.15.25"
 IntervalSets = "0.7.10"
 LazyArrays = "2.3.1"
 LazyBandedMatrices = "0.11.3"
-LinearAlgebra = "1.11.0"
+LinearAlgebra = "<0.0.1, 1, 1.11.0"
+MultivariateOrthogonalPolynomials = "0.12.0"
 MultivariatePolynomials = "0.6"
+NumericalRepresentationTheory = "0.4.1"
 Permutations = "0.4.23"
 QuasiArrays = "0.13"
 StaticArrays = "1.9.10"
+
+[extras]
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["SparseArrays", "Test"]
