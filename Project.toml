@@ -27,7 +27,7 @@ QuasiArrays = "c4ea9172-b204-11e9-377d-29865faadc5c"
 StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 
 [sources]
-NumericalRepresentationTheory = {path = "/Users/solver/Projects/NumericalRepresentationTheory.jl/"}
+NumericalRepresentationTheory = {path = "/Users/sheehanolver/Projects/NumericalRepresentationTheory.jl/"}
 
 [compat]
 ArrayLayouts = "1.11.0"
