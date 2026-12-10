@@ -29,6 +29,7 @@ StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 [compat]
 ArrayLayouts = "1.11.0"
 BandedMatrices = "1.9.1"
+BlockArrays = "1.11.0"
 BlockBandedMatrices = "0.13.12"
 ContinuumArrays = "0.21"
 DomainSets = "0.8"
